@@ -1,19 +1,31 @@
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo'
 import { tokenCache } from '@clerk/clerk-expo/token-cache'
-import { Stack } from 'expo-router'
+import { Stack, Redirect } from 'expo-router'
+import * as Notifications from 'expo-notifications'
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowList: true,
+  }),
+})
 
 const NavigationLayout = () => {
-  const { isSignedIn = false } = useAuth()
+  const { isSignedIn, isLoaded } = useAuth()
+
+  if (!isLoaded) {
+    return null
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!isSignedIn}>
+      {!isSignedIn ? (
         <Stack.Screen name="(auth)/sign-in" />
-        <Stack.Screen name="(auth)/sign-up" />
-      </Stack.Protected>
-      <Stack.Protected guard={isSignedIn}>
+      ) : (
         <Stack.Screen name="(home)/index" />
-      </Stack.Protected>
+      )}
     </Stack>
   )
 }

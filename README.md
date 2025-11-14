@@ -1,29 +1,31 @@
-# Clerk Example
+01. Por que é importante instalar as bibliotecas expo-notifications e expo-device?
+R: Para acessar APIs de notificação e informações do dispositivo de forma nativa.
 
-Use [Expo Router](https://docs.expo.dev/router/introduction/) with [Clerk](https://clerk.com/docs/expo/getting-started/quickstart).
+02. Qual é a vantagem de usar o Clerk para autenticação?
+R: Simplifica a implementação com serviços de autenticação pré-construídos.
 
-## Launch your own
+03. O que acontece se o usuário negar a permissão para notificações?
+R: O app não poderá enviar notificações ao usuário.
 
-[![Launch with Expo](https://github.com/expo/examples/blob/master/.gh-assets/launch.svg?raw=true)](https://launch.expo.dev/?github=https://github.com/expo/examples/tree/master/with-clerk)
+04. O que acontece se o app for fechado antes da notificação ser exibida?
+Resposta:
+A notificação ainda será exibida pelo sistema operacional.
 
-## 🚀 How to use
+05. Qual é a diferença entre notificação agendada e recorrente?
+R: Agendada executa uma vez, recorrente repete periodicamente.
 
-Bootstrap the project:
+06. Por que remover o listener quando o componente é desmontado?
+R: Para evitar grandes usos de memória no dispositivo do usuário.
 
-```sh
-npx create-expo-app -e with-clerk
-```
+07. Como o histórico de notificações melhora a experiência do usuário?
+R: Oferece transparência sobre os lembretes enviados.
 
-Then add your [Clerk keys](https://clerk.com/docs/guides/development/clerk-environment-variables#clerk-publishable-and-secret-keys) to `.env`:
+08. Como a personalização melhora a experiência?
+R: Torna as notificações mais reconhecíveis e agradáveis.
 
-```sh
-EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=...
-CLERK_SECRET_KEY=...
-```
+09. A notificação é exibida no modo silencioso?
+R: Sim, mas sem som.
 
-Finally you can start the app with `npx expo`.
-
-Deploy on all platforms with Expo Application Services (EAS).
-
-- Deploy the website: `npx eas-cli deploy` — [Learn more](https://docs.expo.dev/eas/hosting/get-started/)
-- Deploy on iOS and Android using: `npx eas-cli build` — [Learn more](https://expo.dev/eas)
+10. Como aplicaria esses conceitos em um projeto real?
+R: Implementando autenticação e notificações para lembretes no projeto de gerenciamento para uma empresa de gás de cozinha.
+# atividade4-prog-movel

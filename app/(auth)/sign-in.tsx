@@ -1,70 +1,47 @@
-import { useSignIn } from '@clerk/clerk-expo'
-import { Link, useRouter } from 'expo-router'
+import { useOAuth } from '@clerk/clerk-expo'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { StyleSheet, Text, TextInput, View } from 'react-native'
-import { Button } from "../../components/Button"
+import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator } from 'react-native'
 
-export default function Page() {
-  const {signIn, setActive, isLoaded} = useSignIn()
+export default function SignInScreen() {
   const router = useRouter()
+  const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' })
+  const [loading, setLoading] = useState(false)
 
-  const [emailAddress, setEmailAddress] = useState('')
-  const [password, setPassword] = useState('')
-
-  // Handle the submission of the sign-in form
   const onSignInPress = async () => {
-    if (!isLoaded) return
-
-    // Start the sign-in process using the email and password provided
     try {
-      const signInAttempt = await signIn.create({
-        identifier: emailAddress,
-        password,
-      })
+      setLoading(true)
+      const { createdSessionId, setActive } = await startOAuthFlow()
 
-      // If sign-in process is complete, set the created session as active
-      // and redirect the user
-      if (signInAttempt.status === 'complete') {
-        await setActive({session: signInAttempt.createdSessionId})
-        router.replace('/')
-      } else {
-        // If the status isn't complete, check why. User might need to
-        // complete further steps.
-        console.error(JSON.stringify(signInAttempt, null, 2))
+      if (createdSessionId) {
+        setActive!({ session: createdSessionId })
+        router.replace('/(home)')
       }
     } catch (err) {
-      // See https://clerk.com/docs/custom-flows/error-handling
-      // for more info on error handling
-      console.error(JSON.stringify(err, null, 2))
+      console.error('OAuth error', err)
+      alert('Erro ao fazer login com Google')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.main}>
-        <Text style={styles.title}>Sign in</Text>
-        <TextInput
-          autoFocus={true}
-          autoCapitalize="none"
-          value={emailAddress}
-          placeholder="Enter email"
-          onChangeText={(emailAddress) => setEmailAddress(emailAddress)}
-          style={styles.input}
-        />
-        <TextInput
-          value={password}
-          placeholder="Enter password"
-          secureTextEntry={true}
-          onChangeText={(password) => setPassword(password)}
-          style={styles.input}
-        />
-        <Button
-          label="Continue"
+      <View style={styles.card}>
+        <Text style={styles.title}>App de Hidratação</Text>
+        <Text style={styles.subtitle}>Entre com sua conta Google</Text>
+        
+        <TouchableOpacity 
+          style={[styles.button, loading && styles.buttonDisabled]} 
           onPress={onSignInPress}
-        />
-        <Link href="/sign-up" asChild>
-          <Button label="Sign up" variant="secondary" />
-        </Link>
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Entrar com Google</Text>
+          )}
+        </TouchableOpacity>
       </View>
     </View>
   )
@@ -73,42 +50,54 @@ export default function Page() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "stretch",
-    justifyContent: "center",
-    marginHorizontal: "auto",
-    backgroundColor: '#f5f5f7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#f0f8ff',
   },
-  main: {
-    gap: 16,
-    justifyContent: "center",
-    alignItems: "stretch",
-    minWidth: 640,
-    padding: 48,
-    borderRadius: 16,
+  card: {
+    width: '100%',
+    maxWidth: 400,
     backgroundColor: '#ffffff',
+    padding: 40,
+    borderRadius: 20,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 12,
+    elevation: 5,
+    alignItems: 'center',
   },
   title: {
-    fontSize: 32,
-    fontWeight: "700",
-    paddingBottom: 16,
-    color: '#1a1a1a',
-    letterSpacing: -0.5,
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#0066cc',
+    marginBottom: 8,
+    textAlign: 'center',
   },
-  input: {
-    backgroundColor: '#f9f9f9',
-    borderRadius: 12,
-    padding: 16,
+  subtitle: {
     fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#e5e5e5',
-    color: '#1a1a1a',
+    color: '#666',
+    marginBottom: 40,
+    textAlign: 'center',
   },
-});
+  button: {
+    backgroundColor: '#0066cc',
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+})

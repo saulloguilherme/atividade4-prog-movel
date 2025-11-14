@@ -9,7 +9,7 @@ export const SignOutButton = () => {
     try {
       await signOut()
       // Redirect to your desired page
-      Linking.openURL(Linking.createURL('/'))
+      Linking.openURL(Linking.createURL('(auth)/sign-in'))
     } catch (err) {
       // See https://clerk.com/docs/custom-flows/error-handling
       // for more info on error handling
@@ -17,6 +17,6 @@ export const SignOutButton = () => {
     }
   }
   return (
-    <Button label="Sign out" onPress={handleSignOut} variant="secondary" />
+    <Button label="Sair" onPress={handleSignOut} variant="secondary" />
   )
 }
